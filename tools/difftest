@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Compare vtdump with tmux, cell by cell.
+
+  difftest FILE...                 recordings; size from the name (x.80x24.bin)
+  difftest --fuzz COUNT [--seed N] random well-defined sequences; a failure is
+                                   shrunk and saved under tests/vt/regress/
+"""
+import argparse, os, re, subprocess, sys, time
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tmuxref import ROOT, Tmux, Vtdump, compare
+
+REGRESS = os.path.join(ROOT, "tests", "vt", "regress")
+VTFUZZ = os.path.join(ROOT, "build", "tools", "vtfuzz")
+TOKEN = re.compile(rb"\x1b\[[\x20-\x3f]*[\x40-\x7e]|\x1b[\]P].*?(?:\x07|\x1b\\)|\x1b[\x20-\x2f]*[\x30-\x7e]"
+                   rb"|[\xc2-\xf4][\x80-\xbf]+|.", re.S)
+
+
+def shrink(fails, data):
+    """Remove tokens while the case still fails (delta debugging)."""
+    tokens = TOKEN.findall(data)
+    size = len(tokens) // 2
+    while size > 0:
+        i = 0
+        while i < len(tokens):
+            fewer = tokens[:i] + tokens[i + size:]
+            if fails(b"".join(fewer)): tokens = fewer
+            else: i += size
+        size //= 2
+    return b"".join(tokens)
+
+
+def run_files(tmux, vtdump, files, verbose):
+    ran = bad = 0
+    for path in files:
+        name = os.path.basename(path)
+        cols, rows = map(int, re.search(r"\.(\d+)x(\d+)\.", name).groups())
+        ran += 1
+        diff, _ = compare(tmux, vtdump, open(path, "rb").read(), cols, rows)
+        if diff:
+            bad += 1
+            print(f"{name}: MISMATCH")
+            print("\n".join("  " + l for l in diff.splitlines()[:verbose]))
+    print(f"difftest: {ran} recordings, {bad} mismatches")
+    return bad
+
+
+def run_fuzz(tmux, vtdump, count, seed, limit):
+    sizes = [(20, 6), (40, 12), (80, 24)]
+    ran = bad = 0
+    start = time.time()
+    for batch in range((count + 199) // 200):
+        cols, rows = sizes[batch % len(sizes)]
+        out = subprocess.run([VTFUZZ, "gen", str(seed + batch), str(min(200, count - ran)), str(cols), str(rows)],
+                             stdout=subprocess.PIPE, check=True).stdout
+        while out:
+            head, out = out.split(b"\n", 1)
+            data, out = out[:int(head)], out[int(head):]
+            ran += 1
+            diff, _ = compare(tmux, vtdump, data, cols, rows, True)
+            if not diff: continue
+            bad += 1
+            small = shrink(lambda d: compare(tmux, vtdump, d, cols, rows, True)[0], data)
+            os.makedirs(REGRESS, exist_ok=True)
+            name = os.path.join(REGRESS, f"fuzz-{seed + batch}-{ran}.{cols}x{rows}.bin")
+            open(name, "wb").write(small)
+            print(f"MISMATCH {small!r} -> {name}")
+            print(compare(tmux, vtdump, small, cols, rows, True)[0])
+            if bad >= limit: break
+        if bad >= limit: break
+    print(f"difftest fuzz: {ran} cases, {bad} mismatches, seed {seed}, {time.time() - start:.0f} s")
+    return bad
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("files", nargs="*")
+    p.add_argument("--fuzz", type=int, default=0)
+    p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--limit", type=int, default=5, help="stop after this many fuzz mismatches")
+    p.add_argument("--lines", type=int, default=12, help="diff lines to print per recording")
+    a = p.parse_args()
+    tmux = Tmux()
+    vtdump = Vtdump()
+    try:
+        bad = run_files(tmux, vtdump, a.files, a.lines) if a.files else 0
+        if a.fuzz: bad += run_fuzz(tmux, vtdump, a.fuzz, a.seed, a.limit)
+    finally:
+        vtdump.close()
+        tmux.close()
+    sys.exit(1 if bad else 0)
+
+
+main()

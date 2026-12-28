@@ -1,0 +1,56 @@
+// Every shortcut and gesture of this terminal. Chisel builds its menus and
+// Help > Keyboard Shortcuts from this file. It lists keys, it does not bind them:
+// the code in surface/ does that. Change both together.
+//
+//   # Edit                         starts a menu; a blank line is a separator
+//   cmd-c   Copy                   a key and its label; a click presses the key
+//   cmd-n   New Note  (in a list)  a note at the end is shown small
+//   - Double-click   Select a word
+//                                  "- ": only for reading, for the mouse and for keys
+//                                  that depend on the moment. Two spaces end the first part.
+//
+// Keys are written as for `chisel key`: cmd- ctrl- alt- shift- and then a character,
+// plus, minus, space, enter, tab, escape, backspace, delete, up, down, left, right,
+// home, end, pageup, pagedown, f1 to f12. `./bin/chisel shortcuts` prints the
+// result and names the lines it cannot read.
+
+# Claude
+cmd-k               Ask Claude…
+
+- Return            Send the request
+- ⌘N                New conversation  (in the bar)
+- ⌘Y                Conversation history  (in the bar)
+- Esc or ⌃C         Stop Claude, or close the bar
+- Click outside     Close the bar
+- ↑ ↓               Earlier requests, or move in the history
+- Page Up/Down      Scroll the conversation  (in the bar)
+- ⌘← ⌘→ or ⌃A ⌃E    Start or end of the request  (or Home, End)
+- ⌘⌫ or ⌃U          Delete back to the start
+
+- ⇧ at launch       Start with the stock terminal
+
+# Edit
+cmd-c               Copy
+cmd-v               Paste
+
+- Drag              Select text
+- Double-click      Select a word  (drag for more)
+- Triple-click      Select a line  (drag for more)
+- ⇧-click           Extend the selection
+- ⇧-drag            Select while a program has the mouse
+- ⌘-click           Open a link
+
+- ⇧↩                New line in Claude Code
+- ⌥ with a key      Meta (Alt) for the program
+
+# View
+cmd-plus            Bigger Text
+cmd-minus           Smaller Text
+cmd-0               Actual Size
+
+cmd-up              Scroll Up Half a Page
+cmd-down            Scroll Down Half a Page
+shift-pageup        Scroll Up a Page  (or ⌘Page Up)
+shift-pagedown      Scroll Down a Page  (or ⌘Page Down)
+shift-home          Scroll to the Top  (or ⌘Home)
+shift-end           Scroll to the Bottom  (or ⌘End)

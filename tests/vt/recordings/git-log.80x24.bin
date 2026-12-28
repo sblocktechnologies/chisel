@@ -1,0 +1,60 @@
+*   [33mcommit bfa60d952c9264a7919fe65995423b0c2e3639eb[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;33mtag: [m[1;33mv1[m[33m)[m
+[31m|[m[32m\[m  Merge: 536a613 263f571
+[31m|[m [32m|[m Author: Demo <demo@example.com>
+[31m|[m [32m|[m Date:   Wed Jan 1 12:16:00 2025 +0000
+[31m|[m [32m|[m 
+[31m|[m [32m|[m     Merge topic
+[31m|[m [32m|[m 
+[31m|[m * [33mcommit 263f571277161eae1c8c3d0b39e0bf91340972d6[m[33m ([m[1;32mtopic[m[33m)[m
+[31m|[m [32m|[m Author: Demo <demo@example.com>
+[31m|[m [32m|[m Date:   Wed Jan 1 12:12:00 2025 +0000
+[31m|[m [32m|[m 
+[31m|[m [32m|[m     Try jalapeño
+[31m|[m [32m|[m 
+[31m|[m [32m|[m  recipe.txt | 1 [32m+[m
+[31m|[m [32m|[m  1 file changed, 1 insertion(+)
+[31m|[m [32m|[m 
+[31m|[m * [33mcommit 471c22aaa0c990438ff56f42b7e84e8b47193917[m
+[31m|[m [32m|[m Author: Demo <demo@example.com>
+[31m|[m [32m|[m Date:   Wed Jan 1 12:10:00 2025 +0000
+[31m|[m [32m|[m 
+[31m|[m [32m|[m     Try crème fraîche
+[31m|[m [32m|[m 
+[31m|[m [32m|[m  recipe.txt | 1 [32m+[m
+[31m|[m [32m|[m  1 file changed, 1 insertion(+)
+[31m|[m [32m|[m 
+* [32m|[m [33mcommit 536a6130c89f652e8776242eaf62328579bb2bcb[m
+[32m|[m [32m|[m Author: Demo <demo@example.com>
+[32m|[m [32m|[m Date:   Wed Jan 1 12:15:00 2025 +0000
+[32m|[m [32m|[m 
+[32m|[m [32m|[m     Add the last step
+[32m|[m [32m|[m 
+[32m|[m [32m|[m  steps.txt | 1 [32m+[m
+[32m|[m [32m|[m  1 file changed, 1 insertion(+)
+[32m|[m [32m|[m 
+* [32m|[m [33mcommit ecd48c63519705738dea1d8523960febb1966c98[m
+[32m|[m[32m/[m  Author: Demo <demo@example.com>
+[32m|[m   Date:   Wed Jan 1 12:07:00 2025 +0000
+[32m|[m   
+[32m|[m       Notes from the first loaf
+[32m|[m   
+[32m|[m    notes.txt | 1 [32m+[m
+[32m|[m    1 file changed, 1 insertion(+)
+[32m|[m 
+* [33mcommit b4525b63e0e8c6175d1435e1ff6ece8f98997bd9[m
+[32m|[m Author: Demo <demo@example.com>
+[32m|[m Date:   Wed Jan 1 12:05:00 2025 +0000
+[32m|[m 
+[32m|[m     Write down the steps
+[32m|[m 
+[32m|[m  steps.txt | 24 [32m++++++++++++++++++++++++[m
+[32m|[m  1 file changed, 24 insertions(+)
+[32m|[m 
+* [33mcommit 2f92d81ad590f4c857d5f47bb4b0acd4d41f2322[m
+  Author: Demo <demo@example.com>
+  Date:   Wed Jan 1 12:03:00 2025 +0000
+  
+      Start a bread recipe
+  
+   recipe.txt | 4 [32m++++[m
+   1 file changed, 4 insertions(+)

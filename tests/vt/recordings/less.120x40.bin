@@ -1,0 +1,218 @@
+[?1049h[40;1H[?1h=/* vt.h: the terminal core. Escape-sequence parser, screen grid, scrollback.[m
+ *[m
+ * Pure C, no globals, no I/O. Bytes from the program go in through vt_feed;[m
+ * the embedder reads cells, cursor and modes back out and draws them.[m
+ *[m
+ *     VT *vt = vt_new(80, 24, 10000, &callbacks);[m
+ *     vt_feed(vt, bytes, n);[m
+ *     for (int r = 0; r < vt_rows(vt); r++) {[m
+ *         const VTCell *cells = vt_row(vt, vt_scrollback(vt) + r);[m
+ *         ... draw vt_cols(vt) cells ...[m
+ *     }[m
+ *[m
+ * Row numbers. Every function that takes a row uses one index space:[m
+ *     0 .. vt_scrollback()-1                     history, oldest first[m
+ *     vt_scrollback() .. vt_total_rows()-1       the live screen[m
+ * Once history is full, each new line drops row 0 and shifts every index down[m
+ * by one. `row + vt_dropped_rows()` stays the same for a line until a resize.[m
+ * The alternate screen has no history: vt_scrollback() is 0 while it is on.[m
+ *[m
+ * Out of memory aborts the process. Everything else is safe for any input.[m
+ */[m
+#ifndef VT_H[m
+#define VT_H[m
+[m
+#include <stddef.h>[m
+#include <stdint.h>[m
+[m
+#define VT_MAX_COLS 2000[m
+#define VT_MAX_ROWS 1000[m
+[m
+typedef struct VT VT;[m
+[m
+/* ---- cells ------------------------------------------------------------ */[m
+[m
+/* Colors in a cell: 0 is "the default", otherwise a palette index or RGB. */[m
+typedef uint32_t VTColor;[m
+#define VT_DEFAULT_COLOR 0u[m
+#define VT_PALETTE(i)    (0x01000000u | (uint32_t)(i)) /* 0..255 */[m
+#define VT_RGB(rgb)      (0x02000000u | (uint32_t)(rgb)) /* 0xRRGGBB */[m
+[7mvt.h[27m[K[K#define VT_IS_PALETTE(c) ((c) >> 24 == 1)[m
+#define VT_IS_RGB(c)     ((c) >> 24 == 2)[m
+[m
+enum {[m
+    VT_BOLD      = 1 << 0,[m
+    VT_DIM       = 1 << 1,[m
+    VT_ITALIC    = 1 << 2,[m
+    VT_UNDERLINE = 7 << 3, /* 3-bit style, see VT_UNDERLINE_STYLE */[m
+    VT_BLINK     = 1 << 6,[m
+    VT_REVERSE   = 1 << 7,[m
+    VT_INVISIBLE = 1 << 8,[m
+    VT_STRIKE    = 1 << 9,[m
+    VT_OVERLINE  = 1 << 10,[m
+    VT_WIDE      = 1 << 11, /* left half of a two-column character */[m
+    VT_WIDE_TAIL = 1 << 12, /* right half; draw nothing but the background */[m
+    VT_WRAP_PAD  = 1 << 13, /* unused last column: a wide char wrapped instead */[m
+};[m
+/* 0 none, 1 single, 2 double, 3 curly, 4 dotted, 5 dashed */[m
+#define VT_UNDERLINE_STYLE(attrs) (((attrs) & VT_UNDERLINE) >> 3)[m
+[m
+typedef struct VTCell {[m
+    uint32_t cp;    /* 0 blank; a code point; or, with VT_CLUSTER set, a base[m
+                     * character plus combining marks: use vt_cell_text. Either[m
+                     * way it is a good glyph-cache key within one VT. */[m
+    VTColor  fg, bg;[m
+    uint16_t attrs; /* VT_BOLD ... */[m
+    uint16_t link;  /* OSC 8 hyperlink id for vt_link, 0 none */[m
+} VTCell;[m
+[m
+#define VT_CLUSTER 0x80000000u[m
+#define VT_CELL_TEXT_MAX 32[m
+[m
+/* ---- lifecycle -------------------------------------------------------- */[m
+[m
+/* Any callback may be NULL. They run inside vt_feed and must not call vt_feed[m
+ * or vt_resize on the same VT. */[m
+typedef struct VTCallbacks {[m
+    void *user;[m
+    void (*write)(void *user, const char *data, size_t n); /* query replies: send to the PTY */[m
+:[K[K    void (*bell)(void *user);[m
+    void (*title)(void *user, const char *utf8, int icon_only); /* OSC 0/2, or OSC 1 (icon_only) */[m
+    void (*clipboard)(void *user, const char *data, size_t n);  /* OSC 52 write, NUL-terminated */[m
+} VTCallbacks;[m
+[m
+VT  *vt_new(int cols, int rows, int scrollback_limit, const VTCallbacks *cb);[m
+void vt_free(VT *vt);[m
+void vt_feed(VT *vt, const void *data, size_t n);[m
+[m
+/* While replay is on: no write, bell, title or clipboard callbacks. State[m
+ * (including vt_title) still updates. */[m
+void vt_set_replay(VT *vt, int on);[m
+[m
+/* The main screen and history reflow soft-wrapped lines; the alternate screen[m
+ * is cut or padded. Row numbers change, so drop any selection. Size is clamped[m
+ * to 1..VT_MAX. */[m
+void vt_resize(VT *vt, int cols, int rows);[m
+[m
+/* ---- reading the grid ------------------------------------------------- */[m
+[m
+int      vt_cols(const VT *vt);[m
+int      vt_rows(const VT *vt);[m
+int      vt_scrollback(const VT *vt);   /* history rows above the screen */[m
+int      vt_total_rows(const VT *vt);   /* vt_scrollback + vt_rows */[m
+uint64_t vt_dropped_rows(const VT *vt); /* history rows discarded so far */[m
+[m
+/* vt_cols() cells, or NULL when row is out of range. Valid until the next[m
+ * vt_feed or vt_resize. */[m
+const VTCell *vt_row(const VT *vt, int row);[m
+[m
+/* OSC 133 shell-integration marks. */[m
+enum {[m
+    VT_MARK_PROMPT  = 1 << 0, /* A: a prompt starts on this row */[m
+    VT_MARK_COMMAND = 1 << 1, /* B: typed command starts at command_col */[m
+    VT_MARK_OUTPUT  = 1 << 2, /* C: command output starts on this row */[m
+    VT_MARK_END     = 1 << 3, /* D: the previous command ended; see exit_code */[m
+};[m
+[m
+typedef struct VTRowInfo {[m
+:[K[K[HM    void (*write)(void *user, const char *data, size_t n); /* query replies: send to the PTY */[m
+[40;1H[K:[K[K[HM    void *user;[m
+[40;1H[K:[K[K[HMtypedef struct VTCallbacks {[m
+[HM * or vt_resize on the same VT. */[m
+[HM/* Any callback may be NULL. They run inside vt_feed and must not call vt_feed[m
+[HM[m
+[HM/* ---- lifecycle -------------------------------------------------------- */[m
+[HM[m
+[HM#define VT_CELL_TEXT_MAX 32[m
+[HM#define VT_CLUSTER 0x80000000u[m
+[HM[m
+[HM} VTCell;[m
+[HM    uint16_t link;  /* OSC 8 hyperlink id for vt_link, 0 none */[m
+[HM    uint16_t attrs; /* VT_BOLD ... */[m
+[HM    VTColor  fg, bg;[m
+[HM                     * way it is a good glyph-cache key within one VT. */[m
+[HM                     * character plus combining marks: use vt_cell_text. Either[m
+[HM    uint32_t cp;    /* 0 blank; a code point; or, with VT_CLUSTER set, a base[m
+[HMtypedef struct VTCell {[m
+[HM[m
+[HM#define VT_UNDERLINE_STYLE(attrs) (((attrs) & VT_UNDERLINE) >> 3)[m
+[HM/* 0 none, 1 single, 2 double, 3 curly, 4 dotted, 5 dashed */[m
+[40;1H[K:[K[K/[KVV[KTT[K__[KWW[KII[KDD[KEE[K[1;1H[K/* 0 none, 1 single, 2 double, 3 curly, 4 dotted, 5 dashed */[m
+[2;1H[K#define VT_UNDERLINE_STYLE(attrs) (((attrs) & VT_UNDERLINE) >> 3)[m
+[3;1H[K[m
+[4;1H[Ktypedef struct VTCell {[m
+[5;1H[K    uint32_t cp;    /* 0 blank; a code point; or, with VT_CLUSTER set, a base[m
+[6;1H[K                     * character plus combining marks: use vt_cell_text. Either[m
+[7;1H[K                     * way it is a good glyph-cache key within one VT. */[m
+[8;1H[K    VTColor  fg, bg;[m
+[9;1H[K    uint16_t attrs; /* VT_BOLD ... */[m
+[10;1H[K    uint16_t link;  /* OSC 8 hyperlink id for vt_link, 0 none */[m
+[11;1H[K} VTCell;[m
+[12;1H[K[m
+[13;1H[K#define VT_CLUSTER 0x80000000u[m
+[14;1H[K#define VT_CELL_TEXT_MAX 32[m
+[15;1H[K[m
+[16;1H[K/* ---- lifecycle -------------------------------------------------------- */[m
+[17;1H[K[m
+[18;1H[K/* Any callback may be NULL. They run inside vt_feed and must not call vt_feed[m
+[19;1H[K * or vt_resize on the same VT. */[m
+[20;1H[Ktypedef struct VTCallbacks {[m
+[21;1H[K    void *user;[m
+[22;1H[K    void (*write)(void *user, const char *data, size_t n); /* query replies: send to the PTY */[m
+[23;1H[K    void (*bell)(void *user);[m
+[24;1H[K    void (*title)(void *user, const char *utf8, int icon_only); /* OSC 0/2, or OSC 1 (icon_only) */[m
+[25;1H[K    void (*clipboard)(void *user, const char *data, size_t n);  /* OSC 52 write, NUL-terminated */[m
+[26;1H[K} VTCallbacks;[m
+[27;1H[K[m
+[28;1H[KVT  *vt_new(int cols, int rows, int scrollback_limit, const VTCallbacks *cb);[m
+[29;1H[Kvoid vt_free(VT *vt);[m
+[30;1H[Kvoid vt_feed(VT *vt, const void *data, size_t n);[m
+[31;1H[K[m
+[32;1H[K/* While replay is on: no write, bell, title or clipboard callbacks. State[m
+[33;1H[K * (including vt_title) still updates. */[m
+[34;1H[Kvoid vt_set_replay(VT *vt, int on);[m
+[35;1H[K[m
+[36;1H[K/* The main screen and history reflow soft-wrapped lines; the alternate screen[m
+[37;1H[K * is cut or padded. Row numbers change, so drop any selection. Size is clamped[m
+[38;1H[K * to 1..VT_MAX. */[m
+[39;1H[Kvoid vt_resize(VT *vt, int cols, int rows);[m
+[40;1H[1;1H[K/* 0 none, 1 single, 2 double, 3 curly, 4 dotted, 5 dashed */[m
+[2;1H[K#define VT_UNDERLINE_STYLE(attrs) (((attrs) & VT_UNDERLINE) >> 3)[m
+[3;1H[K[m
+[4;1H[Ktypedef struct VTCell {[m
+[5;1H[K    uint32_t cp;    /* 0 blank; a code point; or, with VT_CLUSTER set, a base[m
+[6;1H[K                     * character plus combining marks: use vt_cell_text. Either[m
+[7;1H[K                     * way it is a good glyph-cache key within one VT. */[m
+[8;1H[K    VTColor  fg, bg;[m
+[9;1H[K    uint16_t attrs; /* VT_BOLD ... */[m
+[10;1H[K    uint16_t link;  /* OSC 8 hyperlink id for vt_link, 0 none */[m
+[11;1H[K} VTCell;[m
+[12;1H[K[m
+[13;1H[K#define VT_CLUSTER 0x80000000u[m
+[14;1H[K#define VT_CELL_TEXT_MAX 32[m
+[15;1H[K[m
+[16;1H[K/* ---- lifecycle -------------------------------------------------------- */[m
+[17;1H[K[m
+[18;1H[K/* Any callback may be NULL. They run inside vt_feed and must not call vt_feed[m
+[19;1H[K * or vt_resize on the same VT. */[m
+[20;1H[Ktypedef struct VTCallbacks {[m
+[21;1H[K    void *user;[m
+[22;1H[K    void (*write)(void *user, const char *data, size_t n); /* query replies: send to the PTY */[m
+[23;1H[K    void (*bell)(void *user);[m
+[24;1H[K    void (*title)(void *user, const char *utf8, int icon_only); /* OSC 0/2, or OSC 1 (icon_only) */[m
+[25;1H[K    void (*clipboard)(void *user, const char *data, size_t n);  /* OSC 52 write, NUL-terminated */[m
+[26;1H[K} VTCallbacks;[m
+[27;1H[K[m
+[28;1H[KVT  *vt_new(int cols, int rows, int scrollback_limit, const VTCallbacks *cb);[m
+[29;1H[Kvoid vt_free(VT *vt);[m
+[30;1H[Kvoid vt_feed(VT *vt, const void *data, size_t n);[m
+[31;1H[K[m
+[32;1H[K/* While replay is on: no write, bell, title or clipboard callbacks. State[m
+[33;1H[K * (including vt_title) still updates. */[m
+[34;1H[Kvoid vt_set_replay(VT *vt, int on);[m
+[35;1H[K[m
+[36;1H[K/* The main screen and history reflow soft-wrapped lines; the alternate screen[m
+[37;1H[K * is cut or padded. Row numbers change, so drop any selection. Size is clamped[m
+[38;1H[K * to 1..VT_MAX. */[m
+[39;1H[Kvoid vt_resize(VT *vt, int cols, int rows);[m
+[40;1H[K[7mPattern not found  (press RETURN)[27m[40;1H[K[K/[K[K[7mPattern not found  (press RETURN)[27m

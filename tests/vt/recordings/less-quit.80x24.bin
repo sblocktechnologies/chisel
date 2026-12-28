@@ -1,0 +1,91 @@
+[?1049h[24;1H[?1h=/* vt.h: the terminal core. Escape-sequence parser, screen grid, scrollback.
+ *
+ * Pure C, no globals, no I/O. Bytes from the program go in through vt_feed;
+ * the embedder reads cells, cursor and modes back out and draws them.
+ *
+ *     VT *vt = vt_new(80, 24, 10000, &callbacks);
+ *     vt_feed(vt, bytes, n);
+ *     for (int r = 0; r < vt_rows(vt); r++) {
+ *         const VTCell *cells = vt_row(vt, vt_scrollback(vt) + r);
+ *         ... draw vt_cols(vt) cells ...
+ *     }
+ *
+ * Row numbers. Every function that takes a row uses one index space:
+ *     0 .. vt_scrollback()-1                     history, oldest first
+ *     vt_scrollback() .. vt_total_rows()-1       the live screen
+ * Once history is full, each new line drops row 0 and shifts every index down
+ * by one. `row + vt_dropped_rows()` stays the same for a line until a resize.
+ * The alternate screen has no history: vt_scrollback() is 0 while it is on.
+ *
+ * Out of memory aborts the process. Everything else is safe for any input.
+ */
+#ifndef VT_H
+#define VT_H
+[7mvt.h[27m[K[K
+#include <stddef.h>
+#include <stdint.h>
+
+#define VT_MAX_COLS 2000
+#define VT_MAX_ROWS 1000
+
+typedef struct VT VT;
+
+/* ---- cells ------------------------------------------------------------ */
+
+/* Colors in a cell: 0 is "the default", otherwise a palette index or RGB. */
+typedef uint32_t VTColor;
+#define VT_DEFAULT_COLOR 0u
+#define VT_PALETTE(i)    (0x01000000u | (uint32_t)(i)) /* 0..255 */
+#define VT_RGB(rgb)      (0x02000000u | (uint32_t)(rgb)) /* 0xRRGGBB */
+#define VT_IS_PALETTE(c) ((c) >> 24 == 1)
+#define VT_IS_RGB(c)     ((c) >> 24 == 2)
+
+enum {
+    VT_BOLD      = 1 << 0,
+    VT_DIM       = 1 << 1,
+    VT_ITALIC    = 1 << 2,
+:[K[K[HM#define VT_H
+[HM#ifndef VT_H
+[HM */
+[HM * Out of memory aborts the process. Everything else is safe for any input.
+[HM *
+[HM * The alternate screen has no history: vt_scrollback() is 0 while it is on.
+[HM * by one. `row + vt_dropped_rows()` stays the same for a line until a resize.
+[HM * Once history is full, each new line drops row 0 and shifts every index down
+[HM *     vt_scrollback() .. vt_total_rows()-1       the live screen
+[HM *     0 .. vt_scrollback()-1                     history, oldest first
+[HM * Row numbers. Every function that takes a row uses one index space:
+[HM *
+[HM *     }
+[HM *         ... draw vt_cols(vt) cells ...
+[HM *         const VTCell *cells = vt_row(vt, vt_scrollback(vt) + r);
+[HM *     for (int r = 0; r < vt_rows(vt); r++) {
+[HM *     vt_feed(vt, bytes, n);
+[HM *     VT *vt = vt_new(80, 24, 10000, &callbacks);
+[HM *
+[HM * the embedder reads cells, cursor and modes back out and draws them.
+[HM * Pure C, no globals, no I/O. Bytes from the program go in through vt_feed;
+[HM *
+[HM/* vt.h: the terminal core. Escape-sequence parser, screen grid, scrollback.
+[24;1H[K:[K[K...skipping...
+char *vt_text(const VT *vt, VTPoint start, VTPoint end);
+
+/* The word, or the whole soft-wrapped line, around p. Same range convention. */
+void vt_word_at(const VT *vt, VTPoint p, VTPoint *start, VTPoint *end);
+void vt_line_at(const VT *vt, VTPoint p, VTPoint *start, VTPoint *end);
+
+/* ---- metadata the program reported ------------------------------------ */
+
+const char *vt_title(const VT *vt);         /* OSC 0/2, "" if never set */
+const char *vt_cwd(const VT *vt);           /* OSC 7 path, "" if never set */
+const char *vt_link(const VT *vt, int id);  /* URI for VTCell.link, or NULL */
+int         vt_last_exit(const VT *vt);     /* last OSC 133 D code, -1 unknown * /
+
+/* ---- internals shared with the tests ---------------------------------- */
+
+int    vt_char_width(uint32_t cp);                    /* 0, 1 or 2 (vt_width.c)  */
+size_t vt_scan_ascii(const uint8_t *p, size_t n);     /* scan.S: leading run of  0x20..0x7e */
+size_t vt_scan_ascii_c(const uint8_t *p, size_t n);   /* the same in C */
+
+#endif
+[7m(END)[27m[K[K[?1l>[?1049l

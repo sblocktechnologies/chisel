@@ -1,0 +1,11 @@
+>>> 1+1
+2
+>>> print('x'*100)
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+>>> for i in range(3):
+...   print(i)
+... 
+0
+1
+2
+>>> 

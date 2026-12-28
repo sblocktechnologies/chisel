@@ -1,0 +1,6 @@
+build/
+bin/
+*.log
+chisel.sock
+.DS_Store
+sessions/

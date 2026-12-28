@@ -1,0 +1,71 @@
+[?1h=[33mcommit bfa60d952c9264a7919fe65995423b0c2e3639eb[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;33mtag: [m[1;33mv1[m[33m)[m[m
+Merge: 536a613 263f571[m
+Author: Demo <demo@example.com>[m
+Date:   Wed Jan 1 12:16:00 2025 +0000[m
+[m
+    Merge topic[m
+[m
+[33mcommit 536a6130c89f652e8776242eaf62328579bb2bcb[m[m
+Author: Demo <demo@example.com>[m
+Date:   Wed Jan 1 12:15:00 2025 +0000[m
+[m
+    Add the last step[m
+[m
+[1mdiff --git a/steps.txt b/steps.txt[m[m
+[1mindex a6effab..b49ac24 100644[m[m
+[1m--- a/steps.txt[m[m
+[1m+++ b/steps.txt[m[m
+[36m@@ -22,3 +22,4 @@[m[m
+ 22. wait[m[m
+ 23. wait[m[m
+ 24. wait[m[m
+[32m+[m[32m25. eat[m[m
+[m
+:[K[K[33mcommit 263f571277161eae1c8c3d0b39e0bf91340972d6[m[33m ([m[1;32mtopic[m[33m)[m[m
+Author: Demo <demo@example.com>[m
+Date:   Wed Jan 1 12:12:00 2025 +0000[m
+[m
+    Try jalapeño[m
+[m
+[1mdiff --git a/recipe.txt b/recipe.txt[m[m
+[1mindex 83b7fe8..7c2f306 100644[m[m
+[1m--- a/recipe.txt[m[m
+[1m+++ b/recipe.txt[m[m
+[36m@@ -3,3 +3,4 @@[m [mwater[m[m
+ salt[m[m
+ yeast[m[m
+ tab    crème fraîche[m[m
+[32m+[m[32mtab    jalapeño[m[m
+[m
+[33mcommit 471c22aaa0c990438ff56f42b7e84e8b47193917[m[m
+Author: Demo <demo@example.com>[m
+Date:   Wed Jan 1 12:10:00 2025 +0000[m
+[m
+    Try crème fraîche[m
+[m
+[1mdiff --git a/recipe.txt b/recipe.txt[m[m
+:[K[K[1mindex 296df62..83b7fe8 100644[m[m
+[1m--- a/recipe.txt[m[m
+[1m+++ b/recipe.txt[m[m
+[36m@@ -2,3 +2,4 @@[m [mflour[m[m
+ water[m[m
+ salt[m[m
+ yeast[m[m
+[32m+[m[32mtab    crème fraîche[m[m
+[m
+[33mcommit ecd48c63519705738dea1d8523960febb1966c98[m[m
+Author: Demo <demo@example.com>[m
+Date:   Wed Jan 1 12:07:00 2025 +0000[m
+[m
+    Notes from the first loaf[m
+[m
+[1mdiff --git a/notes.txt b/notes.txt[m[m
+[1mnew file mode 100644[m[m
+[1mindex 0000000..0258b91[m[m
+[1m--- /dev/null[m[m
+[1m+++ b/notes.txt[m[m
+[36m@@ -0,0 +1 @@[m[m
+[32m+[m[32mNeeds a hotter oven.[m[m
+[m
+:[K[K[HM[1mdiff --git a/recipe.txt b/recipe.txt[m[m
+[24;1H[K:[K

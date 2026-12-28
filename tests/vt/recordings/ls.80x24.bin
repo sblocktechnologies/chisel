@@ -1,0 +1,12 @@
+total 0
+drwxr-xr-x@  11 root  wheel    352 Oct 22 05:38 [34m.[39;49m[0m
+drwxr-xr-x   22 root  wheel    704 Oct 22 05:38 [34m..[39;49m[0m
+drwxr-xr-x  926 root  wheel  29632 Oct 22 05:38 [34mbin[39;49m[0m
+drwxr-xr-x   34 root  wheel   1088 Oct 22 05:38 [34mlib[39;49m[0m
+drwxr-xr-x  431 root  wheel  13792 Oct 22 05:38 [34mlibexec[39;49m[0m
+drwxr-xr-x    3 root  wheel     96 Oct 27 00:55 [34mlocal[39;49m[0m
+drwxr-xr-x  230 root  wheel   7360 Oct 22 05:38 [34msbin[39;49m[0m
+drwxr-xr-x   45 root  wheel   1440 Oct 22 05:38 [34mshare[39;49m[0m
+drwxr-xr-x    5 root  wheel    160 Oct 22 05:38 [34mstandalone[39;49m[0m
+lrwxr-xr-x    1 root  wheel     25 Oct 22 05:38 [35mX11[39;49m[0m -> ../private/var/select/X11
+lrwxr-xr-x    1 root  wheel     25 Oct 22 05:38 [35mX11R6[39;49m[0m -> ../private/var/select/X11

@@ -1,0 +1,14 @@
+Processes: 120 total, 2 running, 1 stuck, 117 sleeping, 640 threads
+Load Avg: 1.20, 1.10, 1.00  CPU usage: 10.0% user, 5.0% sys, 85.0% idle
+SharedLibs: 300M resident, 80M data, 60M linkedit.
+PhysMem: 6000M used (1200M wired, 0B compressor), 10G unused.
+
+PID    %CPU MEM   STATE   
+412    3.1  48M   sleeping
+398    12.4 210M  running 
+377    0.0  5216K sleeping
+341    0.4  21M   sleeping
+305    0.0  2496K sleeping
+260    1.2  113M  sleeping
+118    0.0  15M   stuck   
+1      0.2  9872K sleeping

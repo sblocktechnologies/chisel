@@ -1,0 +1,10 @@
+[?1034hdemo$ ls /usr/l
+lib/     libexec/ local/   
+demo$ ls /usr/l[C[C[C[C[C[C[Kecho hello[C[C[C[C[C[C[C[C[Kho hello
+hello
+demo$ printf 'a\tb\n'
+a	b
+demo$ echo wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap  wrap wrap wrap wrap wrap wrap wrap wrap [A[C[C[C[C[C[Czecho wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap[1@ [A[C[C[C[C[Czecho wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wrap wra[1@p[A[C[C[C[C[C[C
+
+bash: zzecho: command not found
+demo$ 

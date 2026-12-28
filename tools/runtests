@@ -1,0 +1,33 @@
+#!/bin/bash
+# Run every check, keep going after a failure, print one summary line.
+# Usage: runtests BIN_DIR recordings... (see `make -C tools test`)
+bin=$1; shift
+summary=""; failed=0
+step() { # name, command...
+    local name=$1 out; shift
+    out=$("$@" 2>&1); local status=$?
+    if [ $status -ne 0 ]; then
+        failed=$((failed + 1))
+        printf '%s\n' "$out" | tail -40
+        summary="$summary | $name FAILED"
+    else
+        summary="$summary | $(printf '%s\n' "$out" | tail -1)"
+    fi
+}
+step unit "$bin/unit"
+step unit-noasm "$bin/unit-noasm"
+step scan "$bin/scantest"
+# The comparison with tmux needs tmux and Python 3. Say so plainly, and run the rest.
+missing=
+command -v tmux > /dev/null || missing="tmux"
+python3 --version > /dev/null 2>&1 || missing="${missing:+$missing and }python3"
+if [ -n "$missing" ]; then
+    echo "SKIPPED: the comparison with tmux (recordings and fuzz), because $missing is not installed."
+    echo "         To run it: brew install tmux; python3 comes with the Xcode Command Line Tools."
+    summary="$summary | tmux comparison SKIPPED (no $missing)"
+else
+    step recordings ./difftest "$@"
+    step fuzz ./difftest --fuzz "${CASES:-3000}" --seed "${SEED:-1}"
+fi
+step robust "$bin/vtfuzz-asan" robust "${SECONDS_TO_RUN:-20}" "${SEED:-1}" "$@"
+if [ $failed -eq 0 ]; then echo "PASS$summary"; else echo "FAIL ($failed)$summary"; exit 1; fi

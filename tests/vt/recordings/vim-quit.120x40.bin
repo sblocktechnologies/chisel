@@ -1,0 +1,37 @@
+[?1049h[>4;2m[?1h=[?2004h[?1004h[1;40r[?12h[?12l[22;2t[22;1t[27m[23m[29m[m[H[2J[?25l[40;1H"vt.h" 228L, 10031B[2;1H▽[6n[2;1H  [3;1HPzz\[0%m[6n[3;1H           [1;1H[>c[1;1H/* vt.h: the terminal core. Escape-sequence parser, screen grid, scrollback.
+ *[2;3H[K[3;1H * Pure C, no globals, no I/O. Bytes from the program go in through vt_feed;[3;77H[K[4;2H* the embedder reads cells, cursor and modes back out and draws them.
+ *
+ *     VT *vt = vt_new(80, 24, 10000, &callbacks);
+ *     vt_feed(vt, bytes, n);
+ *     for (int r = 0; r < vt_rows(vt); r++) {
+ *[9Cconst VTCell *cells = vt_row(vt, vt_scrollback(vt) + r);
+ *[9C... draw vt_cols(vt) cells ...
+ *     }
+ *
+ * Row numbers. Every function that takes a row uses one index space:
+ *     0 .. vt_scrollback()-1[21Chistory, oldest first
+ *     vt_scrollback() .. vt_total_rows()-1[7Cthe live screen
+ * Once history is full, each new line drops row 0 and shifts every index down
+ * by one. `row + vt_dropped_rows()` stays the same for a line until a resize.
+ * The alternate screen has no history: vt_scrollback() is 0 while it is on.
+ *
+ * Out of memory aborts the process. Everything else is safe for any input.
+ */
+#ifndef VT_H
+#define VT_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define VT_MAX_COLS 2000
+#define VT_MAX_ROWS 1000
+
+typedef struct VT VT;
+
+/* ---- cells ------------------------------------------------------------ */
+
+/* Colors in a cell: 0 is "the default", otherwise a palette index or RGB. */
+typedef uint32_t VTColor;
+#define VT_DEFAULT_COLOR 0u
+#define VT_PALETTE(i)    (0x01000000u | (uint32_t)(i)) /* 0..255 */
+#define VT_RGB(rgb)      (0x02000000u | (uint32_t)(rgb)) /* 0xRRGGBB */[1;1H[?25h[?4m[?25l[40;1H[1m-- INSERT --[m[40;14H[K[40;1H[K[1;1Hx/* vt.h: the terminal core. Escape-sequence parser, screen grid, scrollback.[40;1H[1m-- INSERT --[1;2H[m[40;110H^[[1;1H[?25h[?25l[40;110H  [1;2H[40;1H[K[1;1H[?25h[?25l[40;110H10j[1;1H[40;110H   [11;1H[?25h[?25l[40;1H:q![?2004l[>4;m[23;2t[23;1t[40;1H[K[40;1H[?1004l[?2004l[?1l>[?1049l[?25h[>4;m
